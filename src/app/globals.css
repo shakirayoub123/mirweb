@@ -1,0 +1,208 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy: #0a0a45;
+  --color-brand: #0e7fc6;
+  --color-lavender: #e4e1ff;
+  /* Text colour: brand navy */
+  --color-ink: #0a0a45;
+  /* One font across the site — Poppins (loaded in layout.tsx) */
+  --font-sans: var(--font-poppins);
+  --font-display: var(--font-poppins);
+  --font-serif: var(--font-poppins);
+
+  /* Smoother default for every transition-* utility */
+  --default-transition-duration: 350ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Pad the top of every in-page jump target so the fixed navbar never overlaps it */
+  scroll-padding-top: 6rem;
+}
+
+/* Honour reduced-motion users across the site */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Page-loader keyframes — used by <PageLoader /> */
+@keyframes loader-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes loader-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+body {
+  background: #f7f7f8;
+  color: var(--color-ink);
+  /* Spec body defaults: 12px / 20px line-height / weight 300 */
+  font-family: var(--font-poppins), sans-serif;
+  font-size: 12px;
+  font-weight: 300;
+  line-height: 20px;
+}
+
+@layer base {
+  /* Headings — Poppins, spec defaults: weight 400, tight tracking (-0.03em ≈ -1.2px @ 40px).
+     Per-heading sizes still win via Tailwind utilities on each element. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-poppins), sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  /* Buttons — spec: Poppins 15px / weight 500 */
+  button {
+    font-family: var(--font-poppins), sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  /* Links default to the spec navbar weight; per-link classes still override */
+  a {
+    font-family: var(--font-poppins), sans-serif;
+    font-weight: 500;
+  }
+
+  /* Links/buttons without an explicit transition still animate smoothly */
+  a,
+  button {
+    transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+    transition-duration: 350ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@layer components {
+  /*
+   * Realistic frosted glass, used by pills/badges/secondary buttons.
+   * - white rim (border) that catches light
+   * - top highlight + slightly clearer bottom (light falling from above)
+   * - backdrop blur + saturation so the gradient behind glows through
+   * - soft, low drop shadow
+   * A bg-* utility on the element can tint it (utilities override this layer).
+   */
+  .glass {
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.72) 0%, rgb(255 255 255 / 0.4) 100%);
+    border: 2px solid rgb(255 255 255 / 0.85);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      inset 0 -1px 0 rgb(10 10 69 / 0.04),
+      0 1px 2px rgb(10 10 69 / 0.05),
+      0 8px 24px -10px rgb(10 10 69 / 0.18);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+  }
+
+  /* Gradient CTA with a glassy white rim: gradient glides across, lifts, glow grows */
+  .btn-primary {
+    background-image: linear-gradient(90deg, #0a0a45 0%, #0e7fc6 50%, #0a0a45 100%);
+    background-size: 200% 100%;
+    background-position: 0% 50%;
+    color: #fff;
+    box-shadow:
+      0 0 0 3px rgb(255 255 255 / 0.6),
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 10px 25px -8px rgb(14 127 198 / 0.45);
+    transition:
+      background-position 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-primary:hover {
+    background-position: 100% 50%;
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 0 3px rgb(255 255 255 / 0.8),
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      0 18px 40px -10px rgb(14 127 198 / 0.6);
+  }
+
+  /* Solid navy button with the same glassy rim */
+  .btn-dark {
+    background-color: #0a0a45;
+    color: #fff;
+    box-shadow:
+      0 0 0 3px rgb(255 255 255 / 0.6),
+      inset 0 1px 0 rgb(255 255 255 / 0.2);
+    transition:
+      background-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-dark:hover {
+    background-color: #0e7fc6;
+    transform: translateY(-1px);
+    box-shadow:
+      0 0 0 3px rgb(255 255 255 / 0.8),
+      inset 0 1px 0 rgb(255 255 255 / 0.25),
+      0 12px 28px -10px rgb(14 127 198 / 0.6);
+  }
+
+  /* Frosted glass secondary button */
+  .btn-soft {
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.75) 0%, rgb(255 255 255 / 0.45) 100%);
+    color: var(--color-ink);
+    border: 2px solid rgb(255 255 255 / 0.9);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.95),
+      0 1px 2px rgb(10 10 69 / 0.05),
+      0 8px 24px -10px rgb(10 10 69 / 0.18);
+    transition:
+      background-color 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .btn-soft:hover {
+    background-color: rgb(255 255 255 / 0.6);
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 1),
+      0 2px 4px rgb(10 10 69 / 0.05),
+      0 16px 32px -12px rgb(10 10 69 / 0.25);
+  }
+
+  .btn-primary:active,
+  .btn-dark:active,
+  .btn-soft:active {
+    transform: translateY(0) scale(0.98);
+    transition-duration: 120ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn-primary,
+    .btn-dark,
+    .btn-soft {
+      transition: none;
+    }
+  }
+
+  /* Hide native scrollbars on horizontal carousels while keeping scroll working */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+  }
+}
